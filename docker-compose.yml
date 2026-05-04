@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: conductor
+      POSTGRES_PASSWORD: conductor
+      POSTGRES_DB: conductor
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conductor"]
+      interval: 5s
+      retries: 10
+
+  conductor:
+    image: conductoross/conductor:3.22.3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/conductor
+      SPRING_DATASOURCE_USERNAME: conductor
+      SPRING_DATASOURCE_PASSWORD: conductor
+
+      CONDUCTOR_DB_TYPE: postgres
+      CONDUCTOR_QUEUE_TYPE: postgres
+      CONDUCTOR_INDEXING_TYPE: postgres
+
+      # ← These two settings together trigger the bug
+      CONDUCTOR_APP_WORKFLOWEXECUTIONLOCKENABLED: "true"
+      CONDUCTOR_WORKFLOW_EXECUTION_LOCK_TYPE: postgres
+
+      CONDUCTOR_GRPCSERVER_ENABLED: "false"
+      SPRING_MAIN_WEB_APPLICATION_TYPE: servlet
+
+      # Speed up sweeper so the stall is visible in ~10 s instead of 30 s
+      CONDUCTOR_APP_SWEEPFREQUENCY: "10000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      retries: 18
+      start_period: 60s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      conductor:
+        condition: service_healthy
+    environment:
+      CONDUCTOR_BASE_URL: http://conductor:8080
+    restart: on-failure

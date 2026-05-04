@@ -1,0 +1,42 @@
+{
+  "name": "parent_workflow",
+  "description": "Parent workflow: simple task → SUB_WORKFLOW → simple task. The parent stalls after the sub-workflow completes when postgres lock is enabled.",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "before_task",
+      "taskReferenceName": "before_task_ref",
+      "type": "SIMPLE",
+      "inputParameters": {},
+      "startDelay": 0,
+      "optional": false
+    },
+    {
+      "name": "call_child",
+      "taskReferenceName": "call_child_ref",
+      "type": "SUB_WORKFLOW",
+      "subWorkflowParam": {
+        "name": "child_workflow",
+        "version": 1
+      },
+      "inputParameters": {},
+      "startDelay": 0,
+      "optional": false
+    },
+    {
+      "name": "after_task",
+      "taskReferenceName": "after_task_ref",
+      "type": "SIMPLE",
+      "inputParameters": {},
+      "startDelay": 0,
+      "optional": false
+    }
+  ],
+  "inputParameters": [],
+  "outputParameters": {},
+  "schemaVersion": 2,
+  "restartable": true,
+  "ownerEmail": "repro@example.com",
+  "timeoutPolicy": "ALERT_ONLY",
+  "timeoutSeconds": 0
+}

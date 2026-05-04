@@ -1,0 +1,22 @@
+{
+  "name": "child_workflow",
+  "description": "Sub-workflow: one simple task. When this completes the parent must advance.",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "child_task",
+      "taskReferenceName": "child_task_ref",
+      "type": "SIMPLE",
+      "inputParameters": {},
+      "startDelay": 0,
+      "optional": false
+    }
+  ],
+  "inputParameters": [],
+  "outputParameters": { "result": "${child_task_ref.output.result}" },
+  "schemaVersion": 2,
+  "restartable": true,
+  "ownerEmail": "repro@example.com",
+  "timeoutPolicy": "ALERT_ONLY",
+  "timeoutSeconds": 0
+}
